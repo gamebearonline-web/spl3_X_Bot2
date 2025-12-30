@@ -1,0 +1,44 @@
+name: generate_image_artifact
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  generate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    steps:
+      - name: Checkout repo
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install deps
+        run: pip install -r requirements.txt
+
+      # spl3_schedule_ver0.py は /tmp に出力する
+      - name: Run image generator
+        run: python spl3_schedule_ver0.py --output /tmp/Thumbnail.png
+
+      - name: Debug list /tmp
+        run: |
+          ls -la /tmp
+          ls -la /tmp/Thumbnail.png
+          ls -la /tmp/schedule.json
+
+      # ★ここが最重要
+      - name: Upload artifacts (PNG + JSON)
+        uses: actions/upload-artifact@v4
+        with:
+          name: post-image
+          path: |
+            /tmp/Thumbnail.png
+            /tmp/schedule.json
+          if-no-files-found: error
